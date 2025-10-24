@@ -1,0 +1,44 @@
+{
+  "kind": "collectionType",
+  "collectionName": "boqs",
+  "info": {
+    "singularName": "boq",
+    "pluralName": "boqs",
+    "displayName": "boq"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "location": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::location.location",
+      "inversedBy": "boqs"
+    },
+    "kits_required": {
+      "type": "string"
+    },
+    "additional_requirements": {
+      "type": "text"
+    },
+    "Remarks": {
+      "type": "text"
+    },
+    "state": {
+      "type": "enumeration",
+      "enum": [
+        "Pending",
+        "Approved",
+        "Rejected",
+        "Completed"
+      ]
+    },
+    "raised_by": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "plugin::users-permissions.user"
+    }
+  }
+}

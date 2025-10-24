@@ -1,0 +1,42 @@
+{
+  "kind": "collectionType",
+  "collectionName": "blocks",
+  "info": {
+    "singularName": "block",
+    "pluralName": "blocks",
+    "displayName": "Block"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "Block_Name": {
+      "type": "string"
+    },
+    "Assembly": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::assembly.assembly",
+      "inversedBy": "blocks"
+    },
+    "Locations": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::location.location",
+      "inversedBy": "blocks"
+    },
+    "createdByCoordinator": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::app-user.app-user",
+      "inversedBy": "blocks"
+    },
+    "assigned_coordinator": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::app-user.app-user",
+      "mappedBy": "block"
+    }
+  }
+}

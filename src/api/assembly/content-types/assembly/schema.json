@@ -1,0 +1,57 @@
+{
+  "kind": "collectionType",
+  "collectionName": "assemblies",
+  "info": {
+    "singularName": "assembly",
+    "pluralName": "assemblies",
+    "displayName": "Assembly"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "Assembly_No": {
+      "type": "integer"
+    },
+    "Assembly_Name": {
+      "type": "string"
+    },
+    "Election_District": {
+      "type": "string"
+    },
+    "State": {
+      "type": "string"
+    },
+    "locations": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::location.location",
+      "mappedBy": "assembly"
+    },
+    "district": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::district.district",
+      "inversedBy": "assemblies"
+    },
+    "assembly_coordinator": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "inversedBy": "assemblies"
+    },
+    "coordinators": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::app-user.app-user",
+      "mappedBy": "assemblies"
+    },
+    "blocks": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::block.block",
+      "mappedBy": "Assembly"
+    }
+  }
+}

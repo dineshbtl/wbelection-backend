@@ -1,0 +1,25 @@
+{
+  "collectionName": "otps",
+  "info": {
+    "singularName": "otp",
+    "pluralName": "otps",
+    "displayName": "OTP"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "phone": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "otp_value": {
+      "type": "integer",
+      "required": true
+    },
+    "expiresAt": {
+      "type": "datetime"
+    }
+  }
+}

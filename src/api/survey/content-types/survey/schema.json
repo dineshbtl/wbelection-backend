@@ -1,0 +1,75 @@
+{
+  "kind": "collectionType",
+  "collectionName": "surveys",
+  "info": {
+    "singularName": "survey",
+    "pluralName": "surveys",
+    "displayName": "survey"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "booth": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::location.location",
+      "mappedBy": "survey"
+    },
+    "Power_Available": {
+      "type": "boolean"
+    },
+    "Network_Available": {
+      "type": "boolean"
+    },
+    "Photos": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
+    "GPS_Latitude": {
+      "type": "decimal"
+    },
+    "GPS_Longitude": {
+      "type": "decimal"
+    },
+    "Feasibility": {
+      "type": "enumeration",
+      "enum": [
+        "Feasible",
+        "Not Feasible"
+      ]
+    },
+    "site_condition": {
+      "type": "enumeration",
+      "enum": [
+        "Good",
+        "Average",
+        "Poor"
+      ]
+    },
+    "raised_by": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "plugin::users-permissions.user"
+    },
+    "survey_date": {
+      "type": "date"
+    },
+    "Remarks": {
+      "type": "string"
+    },
+    "airtel_signal": {
+      "type": "integer"
+    },
+    "jio_signal": {
+      "type": "integer"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "kind": "collectionType",
+  "collectionName": "dispatch_logs",
+  "info": {
+    "singularName": "dispatch-log",
+    "pluralName": "dispatch-logs",
+    "displayName": "dispatch-log"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "Dispatch_ID": {
+      "type": "uid"
+    },
+    "From_Location_Type": {
+      "type": "enumeration",
+      "enum": [
+        "Central",
+        "State",
+        "District",
+        "Assembly"
+      ]
+    },
+    "From_Name": {
+      "type": "string"
+    },
+    "To_Location_Type": {
+      "type": "string"
+    },
+    "To_Name": {
+      "type": "string"
+    },
+    "Date_Dispatched": {
+      "type": "datetime"
+    },
+    "Date_Received": {
+      "type": "datetime"
+    },
+    "Cameras_Sent": {
+      "type": "integer"
+    },
+    "UPS_Sent": {
+      "type": "integer"
+    },
+    "Cables_Sent": {
+      "type": "integer"
+    },
+    "Vehicle_Number": {
+      "type": "string"
+    },
+    "Acknowledgment_File": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
+    "Remarks": {
+      "type": "string"
+    }
+  }
+}

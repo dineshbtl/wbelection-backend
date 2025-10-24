@@ -1,0 +1,59 @@
+{
+  "kind": "collectionType",
+  "collectionName": "cameras",
+  "info": {
+    "singularName": "camera",
+    "pluralName": "cameras",
+    "displayName": "camera"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "Camera_ID": {
+      "type": "string"
+    },
+    "QR_Code": {
+      "type": "string"
+    },
+    "Position": {
+      "type": "enumeration",
+      "enum": [
+        "IN",
+        "OUT"
+      ]
+    },
+    "assigned_booth": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::location.location",
+      "inversedBy": "IN_Camera"
+    },
+    "state": {
+      "type": "enumeration",
+      "enum": [
+        "In Stock",
+        "Installed",
+        "Returned",
+        "Damaged"
+      ]
+    },
+    "location": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::location.location",
+      "inversedBy": "out_camera"
+    },
+    "Photo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "kind": "collectionType",
+  "collectionName": "returns",
+  "info": {
+    "singularName": "return",
+    "pluralName": "returns",
+    "displayName": "return"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "Camera": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::camera.camera"
+    },
+    "Booth": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::location.location"
+    },
+    "State": {
+      "type": "enumeration",
+      "enum": [
+        "Returned",
+        "Missing",
+        "Damaged"
+      ]
+    },
+    "Remarks": {
+      "type": "text"
+    }
+  }
+}

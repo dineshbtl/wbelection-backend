@@ -1,0 +1,96 @@
+{
+  "kind": "collectionType",
+  "collectionName": "locations",
+  "info": {
+    "singularName": "location",
+    "pluralName": "locations",
+    "displayName": "location"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "PS_Name": {
+      "type": "string",
+      "unique": false
+    },
+    "Survey_Status": {
+      "type": "enumeration",
+      "enum": [
+        "Pending",
+        "Feasible",
+        "Not Feasible"
+      ]
+    },
+    "Installation_Status": {
+      "type": "enumeration",
+      "enum": [
+        "Not Installed",
+        "Partially Installed",
+        "Installed"
+      ]
+    },
+    "GPS_Latitude": {
+      "type": "decimal"
+    },
+    "GPS_Longitude": {
+      "type": "decimal"
+    },
+    "IN_Camera": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::camera.camera",
+      "mappedBy": "assigned_booth"
+    },
+    "booth_coordinator": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::app-user.app-user",
+      "mappedBy": "location"
+    },
+    "out_camera": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::camera.camera",
+      "mappedBy": "location"
+    },
+    "PS_No": {
+      "type": "string",
+      "unique": false
+    },
+    "PS_Location": {
+      "type": "string"
+    },
+    "assembly": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::assembly.assembly",
+      "inversedBy": "locations"
+    },
+    "boqs": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::boq.boq",
+      "mappedBy": "location"
+    },
+    "Latitude": {
+      "type": "string"
+    },
+    "Longitude": {
+      "type": "string"
+    },
+    "blocks": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::block.block",
+      "mappedBy": "Locations"
+    },
+    "survey": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::survey.survey",
+      "inversedBy": "booth"
+    }
+  }
+}

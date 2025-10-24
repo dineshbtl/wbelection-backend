@@ -1,0 +1,134 @@
+{
+  "kind": "collectionType",
+  "collectionName": "app_users",
+  "info": {
+    "singularName": "app-user",
+    "pluralName": "app-users",
+    "displayName": "app-user"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "email": {
+      "type": "email",
+      "required": true
+    },
+    "password": {
+      "type": "password",
+      "required": true
+    },
+    "Full_Name": {
+      "type": "string"
+    },
+    "Phone_Number": {
+      "type": "string"
+    },
+    "State": {
+      "type": "string"
+    },
+    "District": {
+      "type": "string"
+    },
+    "Designation": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "confirmed": {
+      "type": "boolean"
+    },
+    "Aadhar": {
+      "type": "string"
+    },
+    "Father_Name": {
+      "type": "string"
+    },
+    "Mother_Name": {
+      "type": "string"
+    },
+    "Bank_or_UPI": {
+      "type": "string"
+    },
+    "Village": {
+      "type": "string"
+    },
+    "Pincode": {
+      "type": "string"
+    },
+    "address": {
+      "type": "text"
+    },
+    "Assembly": {
+      "type": "string"
+    },
+    "createdby": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "inversedBy": "app_users"
+    },
+    "Photo": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
+    "assemblies": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::assembly.assembly",
+      "inversedBy": "coordinators"
+    },
+    "blocks": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::block.block",
+      "mappedBy": "createdByCoordinator"
+    },
+    "app_users": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::app-user.app-user",
+      "mappedBy": "createdby_appuser"
+    },
+    "createdby_appuser": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::app-user.app-user",
+      "inversedBy": "app_users"
+    },
+    "block": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::block.block",
+      "inversedBy": "assigned_coordinator"
+    },
+    "location": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::location.location",
+      "inversedBy": "booth_coordinator"
+    },
+    "verified_certificate": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
+    "aadhar_verified": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

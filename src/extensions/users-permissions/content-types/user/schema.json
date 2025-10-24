@@ -1,0 +1,151 @@
+{
+  "kind": "collectionType",
+  "collectionName": "up_users",
+  "info": {
+    "name": "user",
+    "description": "",
+    "singularName": "user",
+    "pluralName": "users",
+    "displayName": "User"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "username": {
+      "type": "string",
+      "minLength": 3,
+      "unique": true,
+      "configurable": false,
+      "required": true
+    },
+    "email": {
+      "type": "email",
+      "minLength": 6,
+      "configurable": false,
+      "required": true
+    },
+    "provider": {
+      "type": "string",
+      "configurable": false
+    },
+    "password": {
+      "type": "password",
+      "minLength": 6,
+      "configurable": false,
+      "private": true,
+      "searchable": false
+    },
+    "resetPasswordToken": {
+      "type": "string",
+      "configurable": false,
+      "private": true,
+      "searchable": false
+    },
+    "confirmationToken": {
+      "type": "string",
+      "configurable": false,
+      "private": true,
+      "searchable": false
+    },
+    "confirmed": {
+      "type": "boolean",
+      "default": false,
+      "configurable": false
+    },
+    "blocked": {
+      "type": "boolean",
+      "default": false,
+      "configurable": false
+    },
+    "role": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.role",
+      "inversedBy": "users",
+      "configurable": false
+    },
+    "Full_Name": {
+      "type": "string"
+    },
+    "Phone_Number": {
+      "type": "string"
+    },
+    "State": {
+      "type": "string"
+    },
+    "District": {
+      "type": "string"
+    },
+    "Assembly": {
+      "type": "string"
+    },
+    "Designation": {
+      "type": "enumeration",
+      "enum": [
+        "Booth Operator",
+        "Coordinator",
+        "Admin"
+      ]
+    },
+    "districts": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::district.district",
+      "mappedBy": "district_coordinator"
+    },
+    "assemblies": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::assembly.assembly",
+      "mappedBy": "assembly_coordinator"
+    },
+    "Aadhar": {
+      "type": "string"
+    },
+    "Father_Name": {
+      "type": "string"
+    },
+    "Mother_Name": {
+      "type": "string"
+    },
+    "Village": {
+      "type": "string"
+    },
+    "Pincode": {
+      "type": "integer"
+    },
+    "address": {
+      "type": "text"
+    },
+    "Photo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    },
+    "user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "inversedBy": "crcreated_by"
+    },
+    "crcreated_by": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "plugin::users-permissions.user",
+      "mappedBy": "user"
+    },
+    "app_users": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::app-user.app-user",
+      "mappedBy": "createdby"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "kind": "collectionType",
+  "collectionName": "districts",
+  "info": {
+    "singularName": "district",
+    "pluralName": "districts",
+    "displayName": "district"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "district_name": {
+      "type": "string",
+      "unique": true
+    },
+    "district_coordinator": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "inversedBy": "districts"
+    },
+    "state": {
+      "type": "string"
+    },
+    "assemblies": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::assembly.assembly",
+      "mappedBy": "district"
+    },
+    "Phase": {
+      "type": "string"
+    }
+  }
+}

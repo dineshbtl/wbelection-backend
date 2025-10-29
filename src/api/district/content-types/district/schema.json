@@ -32,6 +32,12 @@
     },
     "Phase": {
       "type": "string"
+    },
+    "dispatches": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::dispatch.dispatch",
+      "mappedBy": "from_district"
     }
   }
 }

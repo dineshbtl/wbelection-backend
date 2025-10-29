@@ -525,6 +525,10 @@ export interface ApiAssemblyAssembly extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    dispatches: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::dispatch.dispatch'
+    >;
     district: Schema.Attribute.Relation<'manyToOne', 'api::district.district'>;
     Election_District: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
@@ -565,6 +569,10 @@ export interface ApiBlockBlock extends Struct.CollectionTypeSchema {
     createdByCoordinator: Schema.Attribute.Relation<
       'manyToOne',
       'api::app-user.app-user'
+    >;
+    dispatches: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::dispatch.dispatch'
     >;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::block.block'> &
@@ -699,6 +707,57 @@ export interface ApiDispatchLogDispatchLog extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiDispatchDispatch extends Struct.CollectionTypeSchema {
+  collectionName: 'dispatches';
+  info: {
+    displayName: 'dispatch';
+    pluralName: 'dispatches';
+    singularName: 'dispatch';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    Dispatched_By: Schema.Attribute.String;
+    Dispatched_On: Schema.Attribute.Date;
+    from_assembly: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::assembly.assembly'
+    >;
+    from_district: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::district.district'
+    >;
+    From_Level: Schema.Attribute.Enumeration<['District', 'Assembly']>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::dispatch.dispatch'
+    > &
+      Schema.Attribute.Private;
+    Material_Name: Schema.Attribute.String;
+    Photo: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
+    publishedAt: Schema.Attribute.DateTime;
+    Quantity: Schema.Attribute.Integer;
+    Received_By: Schema.Attribute.String;
+    Received_On: Schema.Attribute.Date;
+    Remarks: Schema.Attribute.Text;
+    State: Schema.Attribute.Enumeration<['Pending', 'Delivered', 'Returned']>;
+    to_assembly: Schema.Attribute.Relation<
+      'manyToOne',
+      'api::assembly.assembly'
+    >;
+    To_Block: Schema.Attribute.Relation<'manyToOne', 'api::block.block'>;
+    To_Level: Schema.Attribute.Enumeration<['Assembly', 'Block']>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiDistrictDistrict extends Struct.CollectionTypeSchema {
   collectionName: 'districts';
   info: {
@@ -717,6 +776,10 @@ export interface ApiDistrictDistrict extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    dispatches: Schema.Attribute.Relation<
+      'manyToMany',
+      'api::dispatch.dispatch'
+    >;
     district_coordinator: Schema.Attribute.Relation<
       'manyToOne',
       'plugin::users-permissions.user'
@@ -1437,6 +1500,7 @@ declare module '@strapi/strapi' {
       'api::boq.boq': ApiBoqBoq;
       'api::camera.camera': ApiCameraCamera;
       'api::dispatch-log.dispatch-log': ApiDispatchLogDispatchLog;
+      'api::dispatch.dispatch': ApiDispatchDispatch;
       'api::district.district': ApiDistrictDistrict;
       'api::location.location': ApiLocationLocation;
       'api::otp.otp': ApiOtpOtp;

@@ -52,6 +52,12 @@
       "relation": "oneToMany",
       "target": "api::block.block",
       "mappedBy": "Assembly"
+    },
+    "dispatches": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::dispatch.dispatch",
+      "mappedBy": "from_assembly"
     }
   }
 }

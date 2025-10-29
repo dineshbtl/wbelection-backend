@@ -37,6 +37,12 @@
       "relation": "oneToOne",
       "target": "api::app-user.app-user",
       "mappedBy": "block"
+    },
+    "dispatches": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::dispatch.dispatch",
+      "mappedBy": "To_Block"
     }
   }
 }

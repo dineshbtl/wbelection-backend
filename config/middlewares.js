@@ -18,7 +18,18 @@ exports.default = [
   "strapi::security",
   "strapi::poweredBy",
   "strapi::query",
-  "strapi::body",
+{
+  name: "strapi::body",
+  config: {
+    formLimit: "200mb",
+    jsonLimit: "200mb",
+    textLimit: "200mb",
+    formidable: {
+      maxFileSize: 200 * 1024 * 1024,
+    },
+  },
+},
+
   "strapi::session",
   "strapi::favicon",
   "strapi::public",

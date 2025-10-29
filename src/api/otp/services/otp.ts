@@ -1,5 +1,0 @@
-/**
- * otp service
- */
-
-export default () => ({});

@@ -84,46 +84,89 @@ export default factories.createCoreController("api::app-user.app-user", ({ strap
   }
 },
 
-
 async uploadCertificate(ctx) {
-    try {
-      const { documentId } = ctx.request.body;
-      const { files } = ctx.request;
+  try {
+    const { documentId } = ctx.request.body;
+    const { files } = ctx.request;
 
-      if (!documentId) return ctx.badRequest("Missing documentId");
-      if (!files || !files.verified_certificate)
-        return ctx.badRequest("No certificate file uploaded");
+    if (!documentId) return ctx.badRequest("Missing documentId");
+    if (!files || !files.verified_certificate)
+      return ctx.badRequest("No certificate file uploaded");
 
-      // Find user
-      const user = await strapi.db.query("api::app-user.app-user").findOne({
-        where: { documentId },
+    // 1️⃣ Find the user by documentId
+    const user = await strapi.db.query("api::app-user.app-user").findOne({
+      where: { documentId },
+      populate: ["verified_certificate"],
+    });
+
+    if (!user) return ctx.notFound("User not found");
+
+    // 2️⃣ Upload the file(s)
+    const uploadedFilesRaw = await strapi.plugins.upload.services.upload.upload({
+      data: {
+        ref: "api::app-user.app-user",
+        refId: user.id,
+        field: "verified_certificate",
+      },
+      files: files.verified_certificate,
+    });
+
+    // Normalize result to always be an array
+    const uploadedFiles = Array.isArray(uploadedFilesRaw)
+      ? uploadedFilesRaw
+      : [uploadedFilesRaw];
+
+    // 3️⃣ Manually ensure file relation exists
+    for (const file of uploadedFiles) {
+      const existingFile = await strapi.db.query("plugin::upload.file").findOne({
+        where: { id: file.id },
       });
 
-      if (!user) return ctx.notFound("User not found");
-
-      // Upload the certificate
-      await strapi.plugins.upload.services.upload.upload({
-        data: {
-          ref: "api::app-user.app-user",
-          refId: user.id,
-          field: "verified_certificate",
-        },
-        files: files.verified_certificate,
-      });
-
-      const updated = await strapi.entityService.findOne("api::app-user.app-user", user.id, {
-        populate: ["verified_certificate"],
-      });
-
-      ctx.body = {
-        message: "Certificate uploaded successfully",
-        data: updated,
-      };
-    } catch (err) {
-      console.error("🔥 Error in /uploadCertificate:", err);
-      ctx.internalServerError("Failed to upload certificate");
+      if (
+        !existingFile.ref ||
+        !existingFile.refId ||
+        !existingFile.field ||
+        existingFile.field !== "verified_certificate"
+      ) {
+        // 🔧 Manually patch the file record
+        await strapi.db.query("plugin::upload.file").update({
+          where: { id: file.id },
+          data: {
+            ref: "api::app-user.app-user",
+            refId: user.id,
+            field: "verified_certificate",
+          },
+        });
+      }
     }
-  },
+
+    // 4️⃣ Update user record with all file IDs
+    const updatedUser = await strapi.entityService.update(
+      "api::app-user.app-user",
+      user.id,
+      {
+        data: {
+        // @ts-ignore
+verified_certificate: [
+  ...(user.verified_certificate || []).map((f: any) => f.id),
+  ...uploadedFiles.map((f: any) => f.id),
+],
+
+        },
+        populate: ["verified_certificate"],
+      }
+    );
+
+    ctx.body = {
+      message: "Certificate uploaded successfully , working good",
+      data: updatedUser,
+    };
+  } catch (err: any) {
+    console.error("🔥 Error in uploadCertificate:", err);
+    ctx.internalServerError("Failed to upload certificate");
+  }
+},
+
 
 async updateAadharVerified(ctx) {
   try {

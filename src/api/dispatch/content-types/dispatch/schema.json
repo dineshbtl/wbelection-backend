@@ -1,0 +1,92 @@
+{
+  "kind": "collectionType",
+  "collectionName": "dispatches",
+  "info": {
+    "singularName": "dispatch",
+    "pluralName": "dispatches",
+    "displayName": "dispatch"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "From_Level": {
+      "type": "enumeration",
+      "enum": [
+        "District",
+        "Assembly"
+      ]
+    },
+    "To_Level": {
+      "type": "enumeration",
+      "enum": [
+        "Assembly",
+        "Block"
+      ]
+    },
+    "from_district": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::district.district",
+      "inversedBy": "dispatches"
+    },
+    "from_assembly": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::assembly.assembly",
+      "inversedBy": "dispatches"
+    },
+    "to_assembly": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::assembly.assembly",
+      "inversedBy": "dispatches"
+    },
+    "To_Block": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::block.block",
+      "inversedBy": "dispatches"
+    },
+    "Material_Name": {
+      "type": "string"
+    },
+    "Quantity": {
+      "type": "integer"
+    },
+    "Dispatched_By": {
+      "type": "string"
+    },
+    "Received_By": {
+      "type": "string"
+    },
+    "State": {
+      "type": "enumeration",
+      "enum": [
+        "Pending",
+        "Delivered",
+        "Returned"
+      ]
+    },
+    "Dispatched_On": {
+      "type": "date"
+    },
+    "Received_On": {
+      "type": "date"
+    },
+    "Remarks": {
+      "type": "text"
+    },
+    "Photo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images",
+        "files",
+        "videos",
+        "audios"
+      ]
+    }
+  }
+}

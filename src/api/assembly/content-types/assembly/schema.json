@@ -41,12 +41,6 @@
       "target": "plugin::users-permissions.user",
       "inversedBy": "assemblies"
     },
-    "coordinators": {
-      "type": "relation",
-      "relation": "manyToMany",
-      "target": "api::app-user.app-user",
-      "mappedBy": "assemblies"
-    },
     "blocks": {
       "type": "relation",
       "relation": "oneToMany",
@@ -57,7 +51,7 @@
       "type": "relation",
       "relation": "oneToMany",
       "target": "api::dispatch.dispatch",
-      "mappedBy": "from_assembly"
+      "mappedBy": "to_assembly"
     }
   }
 }

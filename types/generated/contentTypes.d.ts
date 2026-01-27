@@ -433,28 +433,22 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
 export interface ApiAppUserAppUser extends Struct.CollectionTypeSchema {
   collectionName: 'app_users';
   info: {
-    displayName: 'app-user';
+    description: '';
+    displayName: 'App User';
     pluralName: 'app-users';
     singularName: 'app-user';
   };
   options: {
-    draftAndPublish: true;
+    draftAndPublish: false;
   };
   attributes: {
     Aadhar: Schema.Attribute.String;
-    aadhar_verified: Schema.Attribute.Boolean &
-      Schema.Attribute.DefaultTo<false>;
-    address: Schema.Attribute.Text;
-    app_users: Schema.Attribute.Relation<'oneToMany', 'api::app-user.app-user'>;
-    assemblies: Schema.Attribute.Relation<
-      'manyToMany',
-      'api::assembly.assembly'
-    >;
+    aadhar_verified: Schema.Attribute.Boolean;
+    address: Schema.Attribute.String;
     Assembly: Schema.Attribute.String;
     Bank_or_UPI: Schema.Attribute.String;
     block: Schema.Attribute.Relation<'oneToOne', 'api::block.block'>;
     blocks: Schema.Attribute.Relation<'oneToMany', 'api::block.block'>;
-    confirmed: Schema.Attribute.Boolean;
     createdAt: Schema.Attribute.DateTime;
     createdby: Schema.Attribute.Relation<
       'manyToOne',
@@ -462,13 +456,9 @@ export interface ApiAppUserAppUser extends Struct.CollectionTypeSchema {
     >;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    createdby_appuser: Schema.Attribute.Relation<
-      'manyToOne',
-      'api::app-user.app-user'
-    >;
     Designation: Schema.Attribute.String;
     District: Schema.Attribute.String;
-    email: Schema.Attribute.Email & Schema.Attribute.Required;
+    email: Schema.Attribute.Email & Schema.Attribute.Unique;
     Father_Name: Schema.Attribute.String;
     Full_Name: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
@@ -479,7 +469,8 @@ export interface ApiAppUserAppUser extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     location: Schema.Attribute.Relation<'oneToOne', 'api::location.location'>;
     Mother_Name: Schema.Attribute.String;
-    password: Schema.Attribute.Password & Schema.Attribute.Required;
+    name: Schema.Attribute.String;
+    phone: Schema.Attribute.String;
     Phone_Number: Schema.Attribute.String;
     Photo: Schema.Attribute.Media<
       'images' | 'files' | 'videos' | 'audios',
@@ -489,9 +480,14 @@ export interface ApiAppUserAppUser extends Struct.CollectionTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     role: Schema.Attribute.String;
     State: Schema.Attribute.String;
+    status: Schema.Attribute.String & Schema.Attribute.DefaultTo<'active'>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    user: Schema.Attribute.Relation<
+      'oneToOne',
+      'plugin::users-permissions.user'
+    >;
     verified_certificate: Schema.Attribute.Media<
       'images' | 'files' | 'videos' | 'audios',
       true
@@ -518,10 +514,6 @@ export interface ApiAssemblyAssembly extends Struct.CollectionTypeSchema {
     Assembly_Name: Schema.Attribute.String;
     Assembly_No: Schema.Attribute.Integer;
     blocks: Schema.Attribute.Relation<'oneToMany', 'api::block.block'>;
-    coordinators: Schema.Attribute.Relation<
-      'manyToMany',
-      'api::app-user.app-user'
-    >;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -777,7 +769,7 @@ export interface ApiDistrictDistrict extends Struct.CollectionTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     dispatches: Schema.Attribute.Relation<
-      'manyToMany',
+      'oneToMany',
       'api::dispatch.dispatch'
     >;
     district_coordinator: Schema.Attribute.Relation<
@@ -811,6 +803,7 @@ export interface ApiLocationLocation extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    app_user: Schema.Attribute.Relation<'oneToOne', 'api::app-user.app-user'>;
     assembly: Schema.Attribute.Relation<'manyToOne', 'api::assembly.assembly'>;
     blocks: Schema.Attribute.Relation<'manyToMany', 'api::block.block'>;
     booth_coordinator: Schema.Attribute.Relation<
@@ -1413,51 +1406,39 @@ export interface PluginUsersPermissionsUser
     draftAndPublish: false;
   };
   attributes: {
-    Aadhar: Schema.Attribute.String;
-    address: Schema.Attribute.Text;
     app_users: Schema.Attribute.Relation<'oneToMany', 'api::app-user.app-user'>;
     assemblies: Schema.Attribute.Relation<
       'oneToMany',
       'api::assembly.assembly'
     >;
-    Assembly: Schema.Attribute.String;
     blocked: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     confirmationToken: Schema.Attribute.String & Schema.Attribute.Private;
     confirmed: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
-    crcreated_by: Schema.Attribute.Relation<
+    createdAt: Schema.Attribute.DateTime;
+    createdby: Schema.Attribute.Relation<
       'oneToMany',
       'plugin::users-permissions.user'
     >;
-    createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    Designation: Schema.Attribute.Enumeration<
-      ['Booth Operator', 'Coordinator', 'Admin']
-    >;
-    District: Schema.Attribute.String;
     districts: Schema.Attribute.Relation<'oneToMany', 'api::district.district'>;
     email: Schema.Attribute.Email &
       Schema.Attribute.Required &
       Schema.Attribute.SetMinMaxLength<{
         minLength: 6;
       }>;
-    Father_Name: Schema.Attribute.String;
-    Full_Name: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
       'plugin::users-permissions.user'
     > &
       Schema.Attribute.Private;
-    Mother_Name: Schema.Attribute.String;
     password: Schema.Attribute.Password &
       Schema.Attribute.Private &
       Schema.Attribute.SetMinMaxLength<{
         minLength: 6;
       }>;
-    Phone_Number: Schema.Attribute.String;
-    Photo: Schema.Attribute.Media<'images' | 'files' | 'videos' | 'audios'>;
-    Pincode: Schema.Attribute.Integer;
+    profile: Schema.Attribute.Relation<'oneToOne', 'api::app-user.app-user'>;
     provider: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
     resetPasswordToken: Schema.Attribute.String & Schema.Attribute.Private;
@@ -1465,7 +1446,6 @@ export interface PluginUsersPermissionsUser
       'manyToOne',
       'plugin::users-permissions.role'
     >;
-    State: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1479,7 +1459,6 @@ export interface PluginUsersPermissionsUser
       Schema.Attribute.SetMinMaxLength<{
         minLength: 3;
       }>;
-    Village: Schema.Attribute.String;
   };
 }
 

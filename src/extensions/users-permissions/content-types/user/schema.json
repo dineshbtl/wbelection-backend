@@ -66,76 +66,19 @@
       "inversedBy": "users",
       "configurable": false
     },
-    "Full_Name": {
-      "type": "string"
-    },
-    "Phone_Number": {
-      "type": "string"
-    },
-    "State": {
-      "type": "string"
-    },
-    "District": {
-      "type": "string"
-    },
-    "Assembly": {
-      "type": "string"
-    },
-    "Designation": {
-      "type": "enumeration",
-      "enum": [
-        "Booth Operator",
-        "Coordinator",
-        "Admin"
-      ]
-    },
     "districts": {
       "type": "relation",
       "relation": "oneToMany",
       "target": "api::district.district",
       "mappedBy": "district_coordinator"
     },
-    "assemblies": {
-      "type": "relation",
-      "relation": "oneToMany",
-      "target": "api::assembly.assembly",
-      "mappedBy": "assembly_coordinator"
-    },
-    "Aadhar": {
-      "type": "string"
-    },
-    "Father_Name": {
-      "type": "string"
-    },
-    "Mother_Name": {
-      "type": "string"
-    },
-    "Village": {
-      "type": "string"
-    },
-    "Pincode": {
-      "type": "integer"
-    },
-    "address": {
-      "type": "text"
-    },
-    "Photo": {
-      "type": "media",
-      "multiple": false,
-      "allowedTypes": [
-        "images",
-        "files",
-        "videos",
-        "audios"
-      ]
-    },
     "user": {
       "type": "relation",
       "relation": "manyToOne",
       "target": "plugin::users-permissions.user",
-      "inversedBy": "crcreated_by"
+      "inversedBy": "createdby"
     },
-    "crcreated_by": {
+    "createdby": {
       "type": "relation",
       "relation": "oneToMany",
       "target": "plugin::users-permissions.user",
@@ -146,6 +89,18 @@
       "relation": "oneToMany",
       "target": "api::app-user.app-user",
       "mappedBy": "createdby"
+    },
+    "profile": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::app-user.app-user",
+      "inversedBy": "user"
+    },
+    "assemblies": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::assembly.assembly",
+      "mappedBy": "assembly_coordinator"
     }
   }
 }

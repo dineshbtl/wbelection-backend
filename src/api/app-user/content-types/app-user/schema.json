@@ -4,20 +4,54 @@
   "info": {
     "singularName": "app-user",
     "pluralName": "app-users",
-    "displayName": "app-user"
+    "displayName": "App User",
+    "description": ""
   },
   "options": {
-    "draftAndPublish": true
+    "draftAndPublish": false
   },
   "pluginOptions": {},
   "attributes": {
+    "name": {
+      "type": "string"
+    },
     "email": {
       "type": "email",
-      "required": true
+      "unique": true
     },
-    "password": {
-      "type": "password",
-      "required": true
+    "phone": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "default": "active"
+    },
+    "user": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "plugin::users-permissions.user",
+      "mappedBy": "profile"
+    },
+    "createdby": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "inversedBy": "app_users"
+    },
+    "blocks": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::block.block",
+      "mappedBy": "createdByCoordinator"
+    },
+    "block": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::block.block",
+      "inversedBy": "assigned_coordinator"
     },
     "Full_Name": {
       "type": "string"
@@ -33,12 +67,6 @@
     },
     "Designation": {
       "type": "string"
-    },
-    "role": {
-      "type": "string"
-    },
-    "confirmed": {
-      "type": "boolean"
     },
     "Aadhar": {
       "type": "string"
@@ -59,16 +87,10 @@
       "type": "string"
     },
     "address": {
-      "type": "text"
+      "type": "string"
     },
     "Assembly": {
       "type": "string"
-    },
-    "createdby": {
-      "type": "relation",
-      "relation": "manyToOne",
-      "target": "plugin::users-permissions.user",
-      "inversedBy": "app_users"
     },
     "Photo": {
       "type": "media",
@@ -80,41 +102,11 @@
         "audios"
       ]
     },
-    "assemblies": {
-      "type": "relation",
-      "relation": "manyToMany",
-      "target": "api::assembly.assembly",
-      "inversedBy": "coordinators"
-    },
-    "blocks": {
-      "type": "relation",
-      "relation": "oneToMany",
-      "target": "api::block.block",
-      "mappedBy": "createdByCoordinator"
-    },
-    "app_users": {
-      "type": "relation",
-      "relation": "oneToMany",
-      "target": "api::app-user.app-user",
-      "mappedBy": "createdby_appuser"
-    },
-    "createdby_appuser": {
-      "type": "relation",
-      "relation": "manyToOne",
-      "target": "api::app-user.app-user",
-      "inversedBy": "app_users"
-    },
-    "block": {
-      "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::block.block",
-      "inversedBy": "assigned_coordinator"
-    },
     "location": {
       "type": "relation",
       "relation": "oneToOne",
       "target": "api::location.location",
-      "inversedBy": "booth_coordinator"
+      "inversedBy": "app_user"
     },
     "verified_certificate": {
       "type": "media",
@@ -127,8 +119,7 @@
       ]
     },
     "aadhar_verified": {
-      "type": "boolean",
-      "default": false
+      "type": "boolean"
     }
   }
 }

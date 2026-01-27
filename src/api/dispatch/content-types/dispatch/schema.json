@@ -25,12 +25,6 @@
         "Block"
       ]
     },
-    "from_district": {
-      "type": "relation",
-      "relation": "manyToOne",
-      "target": "api::district.district",
-      "inversedBy": "dispatches"
-    },
     "from_assembly": {
       "type": "relation",
       "relation": "manyToOne",
@@ -87,6 +81,12 @@
         "videos",
         "audios"
       ]
+    },
+    "from_district": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::district.district",
+      "inversedBy": "dispatches"
     }
   }
 }

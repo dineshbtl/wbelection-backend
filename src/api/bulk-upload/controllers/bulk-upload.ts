@@ -1,0 +1,228 @@
+// export default {
+//   async locations(ctx) {
+//     const rows = ctx.request.body.rows;
+
+//     // 1️⃣ Fetch existing data ONCE
+//     const districts = await strapi.entityService.findMany(
+//       "api::district.district",
+//       { fields: ["id", "district_name"] }
+//     );
+
+//     const assemblies = await strapi.entityService.findMany(
+//       "api::assembly.assembly",
+//       { fields: ["id", "Assembly_No"] }
+//     );
+
+//     const locations = await strapi.entityService.findMany(
+//       "api::location.location",
+//       { fields: ["id", "PS_No"], populate: ["assembly"] }
+//     );
+
+//     // 2️⃣ Build lookup maps (FAST)
+//     const districtMap = new Map(
+//       districts.map(d => [d.district_name.toLowerCase(), d.id])
+//     );
+
+//     const assemblyMap = new Map(
+//       assemblies.map(a => [a.Assembly_No, a.id])
+//     );
+
+//     const locationSet = new Set(
+//       locations.map(l => `${l.assembly?.id}_${l.PS_No}`)
+//     );
+
+//     // 3️⃣ Process rows
+//     for (const r of rows) {
+//       const districtName = r["DISTRICT_NAME"]?.trim();
+//       const stateName = r["STATE_NAME"]?.trim();
+//       const assemblyNo = r["LAC No."]?.toString();
+//       const psNo = r["PS No."]?.toString();
+
+//       if (!districtName || !assemblyNo || !psNo) continue;
+
+//       // District
+//       let districtId = districtMap.get(districtName.toLowerCase());
+//       if (!districtId) {
+//         const d = await strapi.entityService.create(
+//           "api::district.district",
+//           { data: { district_name: districtName,
+// 		    state: stateName	
+// 		 } }
+//         );
+//         districtId = d.id;
+//         districtMap.set(districtName.toLowerCase(), districtId);
+//       }
+
+//       // Assembly
+//       let assemblyId = assemblyMap.get(assemblyNo);
+//       if (!assemblyId) {
+//         const a = await strapi.entityService.create(
+//           "api::assembly.assembly",
+//           {
+//             data: {
+//               Assembly_No: assemblyNo,
+//               Assembly_Name: r["ASMBLY_NAME"],
+//               district: districtId,
+//             },
+//           }
+//         );
+//         assemblyId = a.id;
+//         assemblyMap.set(assemblyNo, assemblyId);
+//       }
+
+//       // Location
+//       const locKey = `${assemblyId}_${psNo}`;
+//       if (locationSet.has(locKey)) continue;
+
+//       await strapi.entityService.create(
+//         "api::location.location",
+//         {
+//           data: {
+//             PS_No: psNo,
+//             PS_Name: r["PS Name"],
+//             PS_Location: r["PS Location"],
+//             assembly: assemblyId,
+//             Latitude: r["Latitude"],
+//             Longitude: r["Longitude"],
+//           },
+//         }
+//       );
+
+//       locationSet.add(locKey);
+//     }
+
+//     ctx.send({ status: "ok" });
+//   },
+// };
+
+
+export default {
+  async locations(ctx) {
+    const rows = ctx.request.body.rows;
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return ctx.badRequest('Invalid or empty rows');
+    }
+
+    // Fetch districts with documentId
+    const districtsResult = await strapi.entityService.findMany('api::district.district', {
+      fields: ['documentId', 'district_name'],
+      pagination: { pageSize: -1 }
+    }) as any[];
+
+    // Fetch assemblies with documentId and district relation
+    const assembliesResult = await strapi.entityService.findMany('api::assembly.assembly', {
+      fields: ['documentId', 'Assembly_No'],
+      populate: { district: { fields: ['documentId'] } },
+      pagination: { pageSize: -1 }
+    }) as any[];
+
+    // Fetch locations with documentId and assembly relation
+    const locationsResult = await strapi.entityService.findMany('api::location.location', {
+      fields: ['documentId', 'PS_No'],
+      populate: { assembly: { fields: ['documentId'] } },
+      pagination: { pageSize: -1 }
+    }) as any[];
+
+    // Build district map: district_name -> documentId
+    const districtMap = new Map<string, string>();
+    for (const d of districtsResult) {
+      districtMap.set(d.district_name.toLowerCase(), d.documentId);
+    }
+
+    // Build assembly map: Assembly_No -> { documentId, districtDocumentId }
+    const assemblyMap = new Map<string, { documentId: string; districtDocumentId: string }>();
+    for (const a of assembliesResult) {
+      assemblyMap.set(a.Assembly_No, {
+        documentId: a.documentId,
+        districtDocumentId: a.district?.documentId || ''
+      });
+    }
+
+    // Build location set for deduplication: assemblyDocumentId_PSNo
+    const locationSet = new Set<string>();
+    for (const l of locationsResult) {
+      if (l.assembly?.documentId && l.PS_No) {
+        locationSet.add(`${l.assembly.documentId}_${l.PS_No.toString().trim()}`);
+      }
+    }
+
+    let createdCount = 0;
+    let skippedCount = 0;
+
+    for (const r of rows) {
+      const districtName = (r['DISTRICT_NAME'] || '').trim();
+      const stateName = (r['STATE_NAME'] || '').trim();
+      const assemblyNo = (r['LAC No.'] || '').toString().trim();
+      const psNo = (r['PS No.'] || '').toString().trim();
+      const psName = (r['PS Name'] || '').trim();
+      const psLocation = (r['PS Location'] || '').trim();
+
+      if (!districtName || !assemblyNo || !psNo || !psName) {
+        skippedCount++;
+        continue;
+      }
+
+      // Get or create district using documentId
+      let districtDocumentId = districtMap.get(districtName.toLowerCase());
+      if (!districtDocumentId) {
+        const newDistrict = await strapi.entityService.create('api::district.district', {
+          data: {
+            district_name: districtName,
+            state: stateName
+          }
+        }) as any;
+        districtDocumentId = newDistrict.documentId;
+        districtMap.set(districtName.toLowerCase(), districtDocumentId);
+      }
+
+      // Get or create assembly using documentId
+      let assemblyRef = assemblyMap.get(assemblyNo);
+      if (!assemblyRef) {
+        const newAssembly = await strapi.entityService.create('api::assembly.assembly', {
+          data: {
+            Assembly_No: assemblyNo,
+            Assembly_Name: (r['ASMBLY_NAME'] || '').trim(),
+            district: districtDocumentId
+          }
+        }) as any;
+        assemblyRef = {
+          documentId: newAssembly.documentId,
+          districtDocumentId: districtDocumentId
+        };
+        assemblyMap.set(assemblyNo, assemblyRef);
+      }
+
+      // Skip duplicate locations
+      const locKey = `${assemblyRef.documentId}_${psNo}`;
+      if (locationSet.has(locKey)) {
+        skippedCount++;
+        continue;
+      }
+
+      // Create location using ONLY documentId for assembly relation
+      await strapi.entityService.create('api::location.location', {
+        data: {
+          PS_No: psNo,
+          PS_Name: psName,
+          PS_Location: psLocation,
+          assembly: assemblyRef.documentId,
+          Latitude: r['Latitude']?.toString().trim() || null,
+          Longitude: r['Longitude']?.toString().trim() || null
+        }
+      });
+
+      locationSet.add(locKey);
+      createdCount++;
+    }
+
+    ctx.send({
+      status: 'ok',
+      summary: {
+        processed: rows.length,
+        created: createdCount,
+        skipped: skippedCount,
+        totalLocations: locationSet.size
+      }
+    });
+  }
+};

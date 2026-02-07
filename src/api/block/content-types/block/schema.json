@@ -29,14 +29,14 @@
     "createdByCoordinator": {
       "type": "relation",
       "relation": "manyToOne",
-      "target": "api::app-user.app-user",
+      "target": "plugin::users-permissions.user",
       "inversedBy": "blocks"
     },
     "assigned_coordinator": {
       "type": "relation",
       "relation": "oneToOne",
-      "target": "api::app-user.app-user",
-      "mappedBy": "block"
+      "target": "plugin::users-permissions.user",
+      "inversedBy": "block"
     },
     "dispatches": {
       "type": "relation",

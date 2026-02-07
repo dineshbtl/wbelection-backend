@@ -101,6 +101,24 @@
       "relation": "oneToMany",
       "target": "api::assembly.assembly",
       "mappedBy": "assembly_coordinator"
+    },
+    "blocks": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::block.block",
+      "mappedBy": "createdByCoordinator"
+    },
+    "block": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::block.block",
+      "mappedBy": "assigned_coordinator"
+    },
+    "locations": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::location.location",
+      "mappedBy": "booth_coordinator"
     }
   }
 }

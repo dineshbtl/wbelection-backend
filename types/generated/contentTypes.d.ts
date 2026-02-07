@@ -447,8 +447,6 @@ export interface ApiAppUserAppUser extends Struct.CollectionTypeSchema {
     address: Schema.Attribute.String;
     Assembly: Schema.Attribute.String;
     Bank_or_UPI: Schema.Attribute.String;
-    block: Schema.Attribute.Relation<'oneToOne', 'api::block.block'>;
-    blocks: Schema.Attribute.Relation<'oneToMany', 'api::block.block'>;
     createdAt: Schema.Attribute.DateTime;
     createdby: Schema.Attribute.Relation<
       'manyToOne',
@@ -480,7 +478,6 @@ export interface ApiAppUserAppUser extends Struct.CollectionTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     role: Schema.Attribute.String;
     State: Schema.Attribute.String;
-    status: Schema.Attribute.String & Schema.Attribute.DefaultTo<'active'>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -552,7 +549,7 @@ export interface ApiBlockBlock extends Struct.CollectionTypeSchema {
     Assembly: Schema.Attribute.Relation<'manyToOne', 'api::assembly.assembly'>;
     assigned_coordinator: Schema.Attribute.Relation<
       'oneToOne',
-      'api::app-user.app-user'
+      'plugin::users-permissions.user'
     >;
     Block_Name: Schema.Attribute.String;
     createdAt: Schema.Attribute.DateTime;
@@ -560,7 +557,7 @@ export interface ApiBlockBlock extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     createdByCoordinator: Schema.Attribute.Relation<
       'manyToOne',
-      'api::app-user.app-user'
+      'plugin::users-permissions.user'
     >;
     dispatches: Schema.Attribute.Relation<
       'oneToMany',
@@ -807,8 +804,8 @@ export interface ApiLocationLocation extends Struct.CollectionTypeSchema {
     assembly: Schema.Attribute.Relation<'manyToOne', 'api::assembly.assembly'>;
     blocks: Schema.Attribute.Relation<'manyToMany', 'api::block.block'>;
     booth_coordinator: Schema.Attribute.Relation<
-      'oneToOne',
-      'api::app-user.app-user'
+      'manyToOne',
+      'plugin::users-permissions.user'
     >;
     boqs: Schema.Attribute.Relation<'oneToMany', 'api::boq.boq'>;
     createdAt: Schema.Attribute.DateTime;
@@ -942,7 +939,10 @@ export interface ApiSurveySurvey extends Struct.CollectionTypeSchema {
     >;
     Remarks: Schema.Attribute.String;
     site_condition: Schema.Attribute.Enumeration<['Good', 'Average', 'Poor']>;
+    state: Schema.Attribute.Enumeration<['Raised', 'Pending', 'Completed']> &
+      Schema.Attribute.DefaultTo<'Raised'>;
     survey_date: Schema.Attribute.Date;
+    survey_photo: Schema.Attribute.Component<'survey-photo.survey-photo', true>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1411,7 +1411,9 @@ export interface PluginUsersPermissionsUser
       'oneToMany',
       'api::assembly.assembly'
     >;
+    block: Schema.Attribute.Relation<'oneToOne', 'api::block.block'>;
     blocked: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    blocks: Schema.Attribute.Relation<'oneToMany', 'api::block.block'>;
     confirmationToken: Schema.Attribute.String & Schema.Attribute.Private;
     confirmed: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     createdAt: Schema.Attribute.DateTime;
@@ -1433,6 +1435,7 @@ export interface PluginUsersPermissionsUser
       'plugin::users-permissions.user'
     > &
       Schema.Attribute.Private;
+    locations: Schema.Attribute.Relation<'oneToMany', 'api::location.location'>;
     password: Schema.Attribute.Password &
       Schema.Attribute.Private &
       Schema.Attribute.SetMinMaxLength<{

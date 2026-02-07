@@ -45,9 +45,9 @@
     },
     "booth_coordinator": {
       "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::app-user.app-user",
-      "mappedBy": "location"
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user",
+      "inversedBy": "locations"
     },
     "out_camera": {
       "type": "relation",
@@ -96,7 +96,7 @@
       "type": "relation",
       "relation": "oneToOne",
       "target": "api::app-user.app-user",
-      "mappedBy": "location"
+      "inversedBy": "location"
     }
   }
 }

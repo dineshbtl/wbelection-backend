@@ -70,6 +70,20 @@
     },
     "jio_signal": {
       "type": "integer"
+    },
+    "survey_photo": {
+      "type": "component",
+      "component": "survey-photo.survey-photo",
+      "repeatable": true
+    },
+    "state": {
+      "type": "enumeration",
+      "default": "Raised",
+      "enum": [
+        "Raised",
+        "Pending",
+        "Completed"
+      ]
     }
   }
 }

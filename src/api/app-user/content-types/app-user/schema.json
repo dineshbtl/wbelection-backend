@@ -25,10 +25,6 @@
     "role": {
       "type": "string"
     },
-    "status": {
-      "type": "string",
-      "default": "active"
-    },
     "user": {
       "type": "relation",
       "relation": "oneToOne",
@@ -40,18 +36,6 @@
       "relation": "manyToOne",
       "target": "plugin::users-permissions.user",
       "inversedBy": "app_users"
-    },
-    "blocks": {
-      "type": "relation",
-      "relation": "oneToMany",
-      "target": "api::block.block",
-      "mappedBy": "createdByCoordinator"
-    },
-    "block": {
-      "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::block.block",
-      "inversedBy": "assigned_coordinator"
     },
     "Full_Name": {
       "type": "string"
@@ -102,12 +86,6 @@
         "audios"
       ]
     },
-    "location": {
-      "type": "relation",
-      "relation": "oneToOne",
-      "target": "api::location.location",
-      "inversedBy": "app_user"
-    },
     "verified_certificate": {
       "type": "media",
       "multiple": true,
@@ -120,6 +98,12 @@
     },
     "aadhar_verified": {
       "type": "boolean"
+    },
+    "location": {
+      "type": "relation",
+      "relation": "oneToOne",
+      "target": "api::location.location",
+      "mappedBy": "app_user"
     }
   }
 }

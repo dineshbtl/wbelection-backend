@@ -55,10 +55,6 @@
       "target": "api::camera.camera",
       "mappedBy": "location"
     },
-    "PS_No": {
-      "type": "string",
-      "unique": false
-    },
     "PS_Location": {
       "type": "string"
     },
@@ -97,6 +93,9 @@
       "relation": "oneToOne",
       "target": "api::app-user.app-user",
       "inversedBy": "location"
+    },
+    "PS_No": {
+      "type": "integer"
     }
   }
 }

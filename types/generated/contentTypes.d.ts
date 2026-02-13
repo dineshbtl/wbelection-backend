@@ -828,7 +828,7 @@ export interface ApiLocationLocation extends Struct.CollectionTypeSchema {
     out_camera: Schema.Attribute.Relation<'oneToMany', 'api::camera.camera'>;
     PS_Location: Schema.Attribute.String;
     PS_Name: Schema.Attribute.String;
-    PS_No: Schema.Attribute.String;
+    PS_No: Schema.Attribute.Integer;
     publishedAt: Schema.Attribute.DateTime;
     survey: Schema.Attribute.Relation<'oneToOne', 'api::survey.survey'>;
     Survey_Status: Schema.Attribute.Enumeration<
@@ -939,6 +939,7 @@ export interface ApiSurveySurvey extends Struct.CollectionTypeSchema {
     >;
     Remarks: Schema.Attribute.String;
     site_condition: Schema.Attribute.Enumeration<['Good', 'Average', 'Poor']>;
+    site_description: Schema.Attribute.Text;
     state: Schema.Attribute.Enumeration<['Raised', 'Pending', 'Completed']> &
       Schema.Attribute.DefaultTo<'Raised'>;
     survey_date: Schema.Attribute.Date;

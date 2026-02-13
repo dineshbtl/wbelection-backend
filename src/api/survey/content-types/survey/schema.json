@@ -84,6 +84,9 @@
         "Pending",
         "Completed"
       ]
+    },
+    "site_description": {
+      "type": "text"
     }
   }
 }

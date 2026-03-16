@@ -19,15 +19,16 @@
       "type": "enumeration",
       "enum": [
         "Pending",
-        "Feasible",
-        "Not Feasible"
+        "Raised",
+        "Completed"
       ]
     },
     "Installation_Status": {
       "type": "enumeration",
+      "default": "Not Installed",
       "enum": [
         "Not Installed",
-        "Partially Installed",
+        "Partial",
         "Installed"
       ]
     },

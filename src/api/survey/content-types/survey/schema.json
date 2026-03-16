@@ -34,10 +34,10 @@
       ]
     },
     "GPS_Latitude": {
-      "type": "decimal"
+      "type": "float"
     },
     "GPS_Longitude": {
-      "type": "decimal"
+      "type": "float"
     },
     "Feasibility": {
       "type": "enumeration",
@@ -87,6 +87,17 @@
     },
     "site_description": {
       "type": "text"
+    },
+    "Socket_Working": {
+      "type": "boolean"
+    },
+    "sim_speeds": {
+      "type": "component",
+      "component": "sim-speed.sim-speed",
+      "repeatable": true
+    },
+    "locationName": {
+      "type": "string"
     }
   }
 }

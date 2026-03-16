@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_sim_speed_sim_speeds",
+  "info": {
+    "displayName": "sim_speed"
+  },
+  "options": {},
+  "attributes": {
+    "download_speed": {
+      "type": "decimal"
+    },
+    "upload_speed": {
+      "type": "decimal"
+    },
+    "latency": {
+      "type": "decimal"
+    },
+    "provider": {
+      "type": "string"
+    }
+  },
+  "config": {}
+}

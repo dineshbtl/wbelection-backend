@@ -815,8 +815,9 @@ export interface ApiLocationLocation extends Struct.CollectionTypeSchema {
     GPS_Longitude: Schema.Attribute.Decimal;
     IN_Camera: Schema.Attribute.Relation<'oneToMany', 'api::camera.camera'>;
     Installation_Status: Schema.Attribute.Enumeration<
-      ['Not Installed', 'Partially Installed', 'Installed']
-    >;
+      ['Not Installed', 'Partial', 'Installed']
+    > &
+      Schema.Attribute.DefaultTo<'Not Installed'>;
     Latitude: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -832,7 +833,7 @@ export interface ApiLocationLocation extends Struct.CollectionTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     survey: Schema.Attribute.Relation<'oneToOne', 'api::survey.survey'>;
     Survey_Status: Schema.Attribute.Enumeration<
-      ['Pending', 'Feasible', 'Not Feasible']
+      ['Pending', 'Raised', 'Completed']
     >;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -917,8 +918,8 @@ export interface ApiSurveySurvey extends Struct.CollectionTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     Feasibility: Schema.Attribute.Enumeration<['Feasible', 'Not Feasible']>;
-    GPS_Latitude: Schema.Attribute.Decimal;
-    GPS_Longitude: Schema.Attribute.Decimal;
+    GPS_Latitude: Schema.Attribute.Float;
+    GPS_Longitude: Schema.Attribute.Float;
     jio_signal: Schema.Attribute.Integer;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -926,6 +927,7 @@ export interface ApiSurveySurvey extends Struct.CollectionTypeSchema {
       'api::survey.survey'
     > &
       Schema.Attribute.Private;
+    locationName: Schema.Attribute.String;
     Network_Available: Schema.Attribute.Boolean;
     Photos: Schema.Attribute.Media<
       'images' | 'files' | 'videos' | 'audios',
@@ -938,12 +940,42 @@ export interface ApiSurveySurvey extends Struct.CollectionTypeSchema {
       'plugin::users-permissions.user'
     >;
     Remarks: Schema.Attribute.String;
+    sim_speeds: Schema.Attribute.Component<'sim-speed.sim-speed', true>;
     site_condition: Schema.Attribute.Enumeration<['Good', 'Average', 'Poor']>;
     site_description: Schema.Attribute.Text;
+    Socket_Working: Schema.Attribute.Boolean;
     state: Schema.Attribute.Enumeration<['Raised', 'Pending', 'Completed']> &
       Schema.Attribute.DefaultTo<'Raised'>;
     survey_date: Schema.Attribute.Date;
     survey_photo: Schema.Attribute.Component<'survey-photo.survey-photo', true>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiTestingTesting extends Struct.CollectionTypeSchema {
+  collectionName: 'testings';
+  info: {
+    displayName: 'testing';
+    pluralName: 'testings';
+    singularName: 'testing';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::testing.testing'
+    > &
+      Schema.Attribute.Private;
+    name: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1489,6 +1521,7 @@ declare module '@strapi/strapi' {
       'api::otp.otp': ApiOtpOtp;
       'api::return.return': ApiReturnReturn;
       'api::survey.survey': ApiSurveySurvey;
+      'api::testing.testing': ApiTestingTesting;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;
       'plugin::i18n.locale': PluginI18NLocale;

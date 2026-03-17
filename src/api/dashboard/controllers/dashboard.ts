@@ -55,7 +55,7 @@ export default {
         .query("api::location.location")
         .count({
           where: {
-            Survey_Status: "Raised",
+            survey: { state: "Raised" },
             publishedAt: { $notNull: true },
           },
         });
@@ -157,7 +157,7 @@ export default {
         .count({
           where: {
             assembly: { district: { documentId: districtId } },
-            Survey_Status: "Raised",
+            survey: { state: "Raised" },
             publishedAt: { $notNull: true },
           },
         });
@@ -168,7 +168,7 @@ export default {
         .count({
           where: {
             assembly: { district: { documentId: districtId } },
-            Survey_Status: "Completed",
+            survey: { state: "Completed" },
             publishedAt: { $notNull: true },
           },
         });
@@ -179,7 +179,7 @@ export default {
         .count({
           where: {
             assembly: { district: { documentId: districtId } },
-            Survey_Status: { $notNull: true },
+            survey: { state: { $notNull: true } },
             publishedAt: { $notNull: true },
           },
         });
@@ -363,7 +363,7 @@ export default {
         .count({
           where: {
             assembly: { documentId: assemblyId },
-            Survey_Status: "Raised",
+            survey: { state: "Raised" },
             publishedAt: { $notNull: true },
           },
         });
@@ -585,7 +585,7 @@ export default {
             .count({
               where: {
                 assembly: { documentId: { $in: assemblyIds } },
-                Survey_Status: "Raised",
+                survey: { state: "Raised" },
                 publishedAt: { $notNull: true },
               },
             });
@@ -596,7 +596,7 @@ export default {
             .count({
               where: {
                 assembly: { documentId: { $in: assemblyIds } },
-                Survey_Status: "Completed",
+                survey: { state: "Completed" },
                 publishedAt: { $notNull: true },
               },
             });
@@ -711,7 +711,7 @@ export default {
             .count({
               where: {
                 assembly: { documentId: asmId },
-                Survey_Status: "Raised",
+                survey: { state: "Raised" },
                 publishedAt: { $notNull: true },
               },
             });

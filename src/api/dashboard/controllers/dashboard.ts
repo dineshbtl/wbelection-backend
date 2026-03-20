@@ -17,59 +17,60 @@ export default {
       // }
 
       // ✅ STEP 2: Run DB queries only if no cache
-      const [districts, assemblies, locations, boqs] = await Promise.all([
-        strapi.db
-          .query("api::district.district")
-          .findMany({
-            where: { publishedAt: { $notNull: true } },
-            select: ["id"],
-          })
-          .then((r) => new Set(r.map((x) => x.id)).size),
+      const [districts, assemblies, locations, surveys, boqs] =
+        await Promise.all([
+          strapi.db
+            .query("api::district.district")
+            .findMany({
+              where: { publishedAt: { $notNull: true } },
+              select: ["id"],
+            })
+            .then((r) => new Set(r.map((x) => x.id)).size),
 
-        strapi.db
-          .query("api::assembly.assembly")
-          .findMany({
-            where: { publishedAt: { $notNull: true } },
-            select: ["id"],
-          })
-          .then((r) => new Set(r.map((x) => x.id)).size),
+          strapi.db
+            .query("api::assembly.assembly")
+            .findMany({
+              where: { publishedAt: { $notNull: true } },
+              select: ["id"],
+            })
+            .then((r) => new Set(r.map((x) => x.id)).size),
 
-        strapi.db
-          .query("api::location.location")
-          .findMany({
-            where: { publishedAt: { $notNull: true } },
-            select: ["id"],
-          })
-          .then((r) => new Set(r.map((x) => x.id)).size),
+          strapi.db
+            .query("api::location.location")
+            .findMany({
+              where: { publishedAt: { $notNull: true } },
+              select: ["id"],
+            })
+            .then((r) => new Set(r.map((x) => x.id)).size),
 
-        strapi.db
-          .query("api::boq.boq")
-          .findMany({
-            where: { publishedAt: { $notNull: true } },
-            select: ["id"],
-          })
-          .then((r) => new Set(r.map((x) => x.id)).size),
-      ]);
+          strapi.db
+            .query("api::survey.survey")
+            .findMany({
+              where: { publishedAt: { $notNull: true } },
+              select: ["id"],
+            })
+            .then((r) => new Set(r.map((x) => x.id)).size),
 
-      const raisedSurveys = await strapi.db
-        .query("api::location.location")
-        .count({
-          where: {
-            survey: { state: "Raised" },
-            publishedAt: { $notNull: true },
-          },
-        });
+          strapi.db
+            .query("api::boq.boq")
+            .findMany({
+              where: { publishedAt: { $notNull: true } },
+              select: ["id"],
+            })
+            .then((r) => new Set(r.map((x) => x.id)).size),
+        ]);
+
+      const raisedSurveys = await strapi.db.query("api::survey.survey").count({
+        where: { state: "Raised", publishedAt: { $notNull: true } },
+      });
 
       const completedSurveys = await strapi.db
-        .query("api::location.location")
+        .query("api::survey.survey")
         .count({
-          where: {
-            Survey_Status: "Completed",
-            publishedAt: { $notNull: true },
-          },
+          where: { state: "Completed", publishedAt: { $notNull: true } },
         });
 
-      const totalSurveys = raisedSurveys + completedSurveys;
+      const totalSurveys = surveys;
 
       // ✅ STEP 3: Fetch cameras
       const cameras = await strapi.db.query("api::camera.camera").findMany({
@@ -151,38 +152,33 @@ export default {
         },
       });
 
-      // ✅ Count Raised surveys
-      const raisedSurveys = await strapi.db
-        .query("api::location.location")
-        .count({
-          where: {
-            assembly: { district: { documentId: districtId } },
-            survey: { state: "Raised" },
-            publishedAt: { $notNull: true },
-          },
-        });
+      // ✅ Count Raised surveys (from survey collection)
+      const raisedSurveys = await strapi.db.query("api::survey.survey").count({
+        where: {
+          booth: { assembly: { district: { documentId: districtId } } },
+          state: "Raised",
+          publishedAt: { $notNull: true },
+        },
+      });
 
-      // ✅ Count Completed surveys
+      // ✅ Count Completed surveys (from survey collection)
       const completedSurveys = await strapi.db
-        .query("api::location.location")
+        .query("api::survey.survey")
         .count({
           where: {
-            assembly: { district: { documentId: districtId } },
-            survey: { state: "Completed" },
+            booth: { assembly: { district: { documentId: districtId } } },
+            state: "Completed",
             publishedAt: { $notNull: true },
           },
         });
 
-      // ✅ Count Total surveys
-      const totalSurveys = await strapi.db
-        .query("api::location.location")
-        .count({
-          where: {
-            assembly: { district: { documentId: districtId } },
-            survey: { state: { $notNull: true } },
-            publishedAt: { $notNull: true },
-          },
-        });
+      // ✅ Count Total surveys (from survey collection)
+      const totalSurveys = await strapi.db.query("api::survey.survey").count({
+        where: {
+          booth: { assembly: { district: { documentId: districtId } } },
+          publishedAt: { $notNull: true },
+        },
+      });
 
       // ✅ Count raised boqs
       const boqs = await strapi.db.query("api::boq.boq").count({
@@ -357,38 +353,33 @@ export default {
         },
       });
 
-      // ✅ Count Raised Surveys (from location)
-      const raisedSurveys = await strapi.db
-        .query("api::location.location")
-        .count({
-          where: {
-            assembly: { documentId: assemblyId },
-            survey: { state: "Raised" },
-            publishedAt: { $notNull: true },
-          },
-        });
+      // ✅ Count Raised Surveys (from survey collection)
+      const raisedSurveys = await strapi.db.query("api::survey.survey").count({
+        where: {
+          booth: { assembly: { documentId: assemblyId } },
+          state: "Raised",
+          publishedAt: { $notNull: true },
+        },
+      });
 
-      // ✅ Count Completed Surveys (from location)
+      // ✅ Count Completed Surveys (from survey collection)
       const completedSurveys = await strapi.db
-        .query("api::location.location")
+        .query("api::survey.survey")
         .count({
           where: {
-            assembly: { documentId: assemblyId },
-            Survey_Status: "Completed",
+            booth: { assembly: { documentId: assemblyId } },
+            state: "Completed",
             publishedAt: { $notNull: true },
           },
         });
 
-      // ✅ Total surveys
-      const totalSurveys = await strapi.db
-        .query("api::location.location")
-        .count({
-          where: {
-            assembly: { documentId: assemblyId },
-            Survey_Status: { $notNull: true },
-            publishedAt: { $notNull: true },
-          },
-        });
+      // ✅ Total surveys (from survey collection)
+      const totalSurveys = await strapi.db.query("api::survey.survey").count({
+        where: {
+          booth: { assembly: { documentId: assemblyId } },
+          publishedAt: { $notNull: true },
+        },
+      });
 
       // ✅ Count BOQs
       const boqs = await strapi.db.query("api::boq.boq").count({

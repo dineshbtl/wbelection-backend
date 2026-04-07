@@ -129,3 +129,8 @@ dist
 build
 .strapi-updater.json
 .strapi-cloud.json
+
+public/uploads/*
+!public/uploads/.gitkeep
+
+public/ziXvm1wO

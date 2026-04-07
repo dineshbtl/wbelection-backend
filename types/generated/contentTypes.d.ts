@@ -628,6 +628,9 @@ export interface ApiCameraCamera extends Struct.CollectionTypeSchema {
       'api::location.location'
     >;
     Camera_ID: Schema.Attribute.String;
+    camera_status: Schema.Attribute.Enumeration<
+      ['No Hit', 'Online', 'Offline']
+    >;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;

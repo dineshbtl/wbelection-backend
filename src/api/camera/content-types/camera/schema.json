@@ -54,6 +54,14 @@
         "videos",
         "audios"
       ]
+    },
+    "camera_status": {
+      "type": "enumeration",
+      "enum": [
+        "No Hit",
+        "Online",
+        "Offline"
+      ]
     }
   }
 }

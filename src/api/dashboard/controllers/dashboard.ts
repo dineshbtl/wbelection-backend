@@ -783,4 +783,158 @@ export default {
       ctx.throw(500, `Error in /dashboard/assemblies: ${err.message}`);
     }
   },
+
+  // 🧠 7️⃣ Survey Insights Dashboard
+  async surveyInsights(ctx) {
+    try {
+      console.log("🟢 Hit /dashboard/survey-insights endpoint");
+
+      const surveys = await strapi.db.query("api::survey.survey").findMany({
+        where: { publishedAt: { $notNull: true } },
+        populate: {
+          sim_speeds: true,
+          booth: true,
+        },
+      });
+
+      let total = 0;
+      let raised = 0;
+      let completed = 0;
+      let powerAvailable = 0;
+      let powerNotAvailable = 0;
+      let networkAvailable = 0;
+      let networkNotAvailable = 0;
+
+      let betterJio = 0;
+      let betterAirtel = 0;
+      let tied = 0;
+      let bothZero = 0;
+      let noSpeedData = 0;
+      const bothZeroList: any[] = [];
+      const noSpeedDataList: any[] = [];
+
+      let siteGood = 0;
+      let siteAverage = 0;
+      let sitePoor = 0;
+
+      surveys.forEach((survey) => {
+        total++;
+
+        if (survey.state === "Raised") raised++;
+        if (survey.state === "Completed") completed++;
+
+        if (survey.Power_Available === true) powerAvailable++;
+        if (survey.Power_Available === false) powerNotAvailable++;
+
+        if (survey.Network_Available === true) networkAvailable++;
+        if (survey.Network_Available === false) networkNotAvailable++;
+
+        if (survey.site_condition === "Good") siteGood++;
+        if (survey.site_condition === "Average") siteAverage++;
+        if (survey.site_condition === "Poor") sitePoor++;
+
+        let maxJioSpeed = -1;
+        let maxAirtelSpeed = -1;
+        let maxOverallSpeed = -1;
+        let hasSimData = false;
+
+        if (survey.sim_speeds && Array.isArray(survey.sim_speeds)) {
+          survey.sim_speeds.forEach((sim) => {
+            if (!sim || (sim.provider === null && sim.upload_speed === null))
+              return;
+            hasSimData = true;
+            const provider = (sim.provider || "").toLowerCase();
+            const speed = parseFloat(sim.upload_speed) || 0;
+
+            if (speed > maxOverallSpeed) {
+              maxOverallSpeed = speed;
+            }
+
+            if (provider.includes("jio")) {
+              if (speed > maxJioSpeed) maxJioSpeed = speed;
+            } else if (provider.includes("airtel")) {
+              if (speed > maxAirtelSpeed) maxAirtelSpeed = speed;
+            }
+          });
+        }
+
+        // Compare which one is better
+        if (!hasSimData) {
+          noSpeedData++;
+          noSpeedDataList.push({
+            simprovider:
+              survey.sim_speeds?.map((sim) => sim?.provider).filter(Boolean) ||
+              [],
+            id: survey.id,
+            documentId: survey.documentId,
+            locationName: survey.locationName,
+            boothName: survey.booth?.PS_Name || null,
+          });
+        } else if (maxOverallSpeed <= 0) {
+          bothZero++;
+          bothZeroList.push({
+            simprovider:
+              survey.sim_speeds?.map((sim) => sim?.provider).filter(Boolean) ||
+              [],
+            id: survey.id,
+            documentId: survey.documentId,
+            locationName: survey.locationName,
+            boothName: survey.booth?.PS_Name || null,
+          });
+        } else if (maxJioSpeed > maxAirtelSpeed) {
+          betterJio++;
+        } else if (maxAirtelSpeed > maxJioSpeed) {
+          betterAirtel++;
+        } else if (maxJioSpeed > 0 && maxJioSpeed === maxAirtelSpeed) {
+          tied++;
+        } else {
+          // Speed is > 0 but it's neither Jio nor Airtel (e.g. 'sim1' with 5Mbps or 'BSNL')
+          // So it still lacks Jio/Airtel data for comparison
+          noSpeedData++;
+          noSpeedDataList.push({
+            simprovider:
+              survey.sim_speeds?.map((sim) => sim?.provider).filter(Boolean) ||
+              [],
+            id: survey.id,
+            documentId: survey.documentId,
+            locationName: survey.locationName,
+            boothName: survey.booth?.PS_Name || null,
+          });
+        }
+      });
+
+      ctx.body = {
+        data: {
+          total,
+          raised,
+          completed,
+          power: {
+            available: powerAvailable,
+            notAvailable: powerNotAvailable,
+          },
+          network: {
+            available: networkAvailable,
+            notAvailable: networkNotAvailable,
+          },
+          signal: {
+            betterJio,
+            betterAirtel,
+            tied,
+            bothZeroCount: bothZero,
+            noSpeedData,
+            noSpeedDataList,
+            bothZeroList,
+          },
+          siteCondition: {
+            good: siteGood,
+            average: siteAverage,
+            poor: sitePoor,
+          },
+        },
+      };
+    } catch (err) {
+      console.error("❌ Error in /dashboard/survey-insights:", err);
+      ctx.throw(500, `Error in /dashboard/survey-insights: ${err.message}`);
+    }
+  },
 };
